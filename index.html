@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMU UNIVERSAL - SECURE ENGINE</title>
+    <style>
+        :root { --accent: #00ff95; --bg: #05070a; --active: #238636; --stop: #da3633; --purple: #8957e5; --orange: #d29922; }
+        body { background: var(--bg); color: #e6edf3; font-family: sans-serif; text-align: center; padding: 10px; margin: 0; }
+        canvas { width: 100%; max-width: 500px; border: 2px solid #1a1f26; border-radius: 15px; background: #000; box-shadow: 0 0 20px rgba(0,255,149,0.15); }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 500px; margin: 0 auto; }
+        button, .upload-label { padding: 18px; font-weight: bold; border-radius: 12px; border: none; cursor: pointer; color: white; font-size: 0.9rem; transition: 0.3s; }
+        #btnStart { background: var(--active); grid-column: span 2; }
+        #btnStop { background: var(--stop); grid-column: span 2; display: none; }
+        #btnPlay { background: #1f6feb; }
+        #btnSave { background: var(--purple); }
+        .upload-label { background: var(--orange); grid-column: span 2; text-align: center; }
+        #status { color: var(--accent); margin: 15px 0; font-weight: bold; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+        input[type="file"] { display: none; }
+    </style>
+</head>
+<body>
+    <div id="status">ENGINE SMU READY</div>
+    <canvas id="c" width="1000" height="1000"></canvas>
+    <div class="controls">
+        <button id="b1">1. INICIAR GRABACIÓN</button>
+        <button id="b2">2. DETENER Y PROCESAR</button>
+        <button id="b3" disabled>ESCUCHAR</button>
+        <button id="b4" disabled>GUARDAR PNG</button>
+        <label for="u" class="upload-label">CARGAR LLAVE SMU (EXTRAER AUDIO)</label>
+        <input type="file" id="u" accept="image/png">
+    </div>
+
+    <script>
+        (function(_0xSMU){
+            const _0x1=document, _0x2=_0x1['getElementById']('c'), _0x3=_0x2['getContext']('2d'), _0x4=_0x1['getElementById']('status');
+            const _0x5=_0x1['getElementById']('b1'), _0x6=_0x1['getElementById']('b2'), _0x7=_0x1['getElementById']('b3'), _0x8=_0x1['getElementById']('b4'), _0x9=_0x1['getElementById']('u');
+            let _0xA, _0xB, _0xC, _0xD=[], _0xE=null; const _0xF=22050;
+
+            _0x5['onclick']=async()=>{try{if(!_0xA)_0xA=new(window['AudioContext']||window['webkitAudioContext'])({'sampleRate':_0xF});
+            if(_0xA['state']==='suspended')await _0xA['resume']();_0xB=await navigator['mediaDevices']['getUserMedia']({'audio':true});
+            const _0x10=_0xA['createMediaStreamSource'](_0xB);_0xC=_0xA['createScriptProcessor'](4096,1,1);_0xD=[];
+            _0xC['onaudioprocess']=(_0x11)=>{_0xD['push'](new Float32Array(_0x11['inputBuffer']['getChannelData'](0)));};
+            _0x10['connect'](_0xC);_0xC['connect'](_0xA['destination']);_0x5['style']['display']='none';_0x6['style']['display']='block';
+            _0x4['textContent']="● RECORDING...";}catch(_0x12){_0x4['textContent']="ERR: MIC ACCESS";}};
+
+            _0x6['onclick']=()=>{_0xC['disconnect']();_0xB['getTracks']()['forEach'](_0x13=>_0x13['stop']());
+            let _0x14=_0xD['reduce']((_0x15,_0x16)=>_0x15+_0x16['length'],0);_0xE=new Float32Array(_0x14);let _0x17=0;
+            for(let _0x18 of _0xD){_0xE['set'](_0x18,_0x17);_0x17+=_0x18['length'];}_0x19(_0xE);
+            _0x6['style']['display']='none';_0x5['style']['display']='block';_0x7['disabled']=_0x8['disabled']=false;
+            _0x4['textContent']="SMU KEY GENERATED";};
+
+            function _0x19(_0x1A){const _0x1B=_0x3['createImageData'](1000,1000);for(let _0x1C=0;_0x1C<1000000;_0x1C++){
+            const _0x1D=_0x1C*4,_0x1E=Math['floor'](((_0x1A[_0x1C]||0)+1)*32767.5);_0x1B['data'][_0x1D+1]=(_0x1E>>8)&0xFF;
+            _0x1B['data'][_0x1D+2]=_0x1E&0xFF;const _0x1F=_0x1C%1000,_0x20=Math['floor'](_0x1C/1000);
+            _0x1B['data'][_0x1D]=Math['floor'](127+100*Math['sin'](_0x1F/30)*Math['cos'](_0x20/30));_0x1B['data'][_0x1D+3]=255;}
+            _0x3['putImageData'](_0x1B,0,0);}
+
+            _0x7['onclick']=()=>{const _0x21=new(window['AudioContext']||window['webkitAudioContext'])({'sampleRate':_0xF});
+            const _0x22=_0x21['createBuffer'](1,_0xE['length'],_0xF);_0x22['getChannelData'](0)['set'](_0xE);
+            const _0x23=_0x21['createBufferSource']();_0x23['buffer']=_0x22;_0x23['connect'](_0x21['destination']);
+            _0x23['start']();_0x4['textContent']="PLAYING...";_0x23['onended']=()=>_0x4['textContent']="SMU READY";};
+
+            _0x8['onclick']=()=>{const _0x24=_0x1['createElement']('a');_0x24['download']=`SMU_${Date['now']()}.png`;
+            _0x24['href']=_0x2['toDataURL']('image/png');_0x24['click']();};
+
+            _0x9['onchange']=(_0x25)=>{const _0x26=new FileReader();_0x26['onload']=(_0x27)=>{const _0x28=new Image();
+            _0x28['onload']=()=>{_0x3['drawImage'](_0x28,0,0);const _0x29=_0x3['getImageData'](0,0,1000,1000)['data'];
+            let _0x2A=new Float32Array(1000000);for(let _0x2B=0;_0x2B<1000000;_0x2B++){const _0x2C=_0x2B*4;
+            _0x2A[_0x2B]=(((_0x29[_0x2C+1]<<8)|_0x29[_0x2C+2])/32767.5)-1;}_0xE=_0x2A;_0x7['disabled']=false;
+            _0x4['textContent']="KEY RECOVERED";};_0x28['src']=_0x27['target']['result'];};_0x26['readAsDataURL'](_0x25['target']['files'][0]);};
+        })();
+    </script>
+</body>
+</html>
